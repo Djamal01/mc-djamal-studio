@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MC Djamal | Studio</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+<div class="app-container">
+    
+    <!-- Theme Toggle -->
+    
+    <!-- Sidebar Toggle (mobile) -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Welcome Popup -->
+    <div id="welcomePopup" class="welcome-popup">
+        <div class="welcome-content glass-card">
+            <div class="welcome-icon">
+                <i class="fas fa-head-side-vr"></i>
+            </div>
+            <h2>Bienvenue sur MC DJAMAL Studio</h2>
+            <p>L'espace où la musique futuriste rencontre l'innovation</p>
+            <div class="welcome-features">
+                <span><i class="fas fa-music"></i> Découvrez</span>
+                <span><i class="fas fa-star"></i> Notez</span>
+                <span><i class="fas fa-comment"></i> Commentez</span>
+                <span><i class="fas fa-cloud-upload-alt"></i> Partagez</span>
+            </div>
+            <button class="welcome-close-btn" id="closeWelcomeBtn">Explorer</button>
+            <p class="welcome-hint">Appuyez n'importe où pour continuer</p>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <h2><i class="fas fa-head-side-vr"></i> MC DJAMAL</h2>
+            <p class="sidebar-tagline">Studio</p>
+        </div>
+         <div class="sidebar-theme">
+        <button class="theme-toggle-sidebar" id="themeToggleSidebar">
+            <i class="fas fa-sun"></i>
+            <span>Mode clair/sombre</span>
+        </button>
+    </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Accueil</span>
+            </a>
+            <a href="#" class="nav-item" data-page="explore">
+                <i class="fas fa-compass"></i>
+                <span>Explorer</span>
+            </a>
+            <a href="#" class="nav-item" data-page="artists">
+                <i class="fas fa-users"></i>
+                <span>Artistes</span>
+            </a>
+            
+            <div class="producer-only" id="producerMenu">
+                <a href="#" class="nav-item" data-page="upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Distribuer</span>
+                </a>
+                <a href="#" class="nav-item" data-page="my-tracks">
+                    <i class="fas fa-music"></i>
+                    <span>Mes productions</span>
+                </a>
+                <a href="#" class="nav-item" data-page="stats">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Performances</span>
+                </a>
+            </div>
+            
+            <a href="#" class="nav-item" data-page="profile">
+                <i class="fas fa-user-circle"></i>
+                <span>Mon compte</span>
+            </a>
+            <a href="#" class="nav-item" data-page="notifications" id="notificationsNav">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+            </a>
+            
+            <div class="nav-divider"></div>
+            
+            <a href="#" class="nav-item" data-page="terms">
+                <i class="fas fa-file-contract"></i>
+                <span>Conditions générales</span>
+            </a>
+            <a href="#" class="nav-item" data-page="help">
+                <i class="fas fa-question-circle"></i>
+                <span>Aide</span>
+            </a>
+            <a href="#" class="nav-item" data-page="contact">
+                <i class="fas fa-envelope"></i>
+                <span>Nous contacter</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info-sidebar" id="userInfoSidebar">
+                <div class="user-avatar-small" id="userAvatarSmall">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div>
+                    <div class="user-name" id="sidebarUserName">Visiteur</div>
+                    <div class="user-role" id="sidebarUserRole"></div>
+                </div>
+            </div>
+            <div class="auth-buttons-sidebar" id="authButtonsSidebar">
+                <button class="auth-btn" id="loginBtnSidebar"><i class="fas fa-sign-in-alt"></i> Connexion</button>
+                <button class="auth-btn outline" id="signupBtnSidebar"><i class="fas fa-user-plus"></i> Inscription</button>
+            </div>
+            <button class="auth-btn logout-btn" id="logoutBtnSidebar" style="display:none;"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Search Bar -->
+        <!-- Search Bar -->
+<div class="search-bar">
+    <div class="search-input-group">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearch" placeholder="Rechercher...">
+    </div>
+    <div class="search-filters">
+        <select id="filterGenre">
+            <option value="">Tous les genres</option>
+        </select>
+        <div class="search-filter-group">
+            <span class="filter-label"><i class="fas fa-tachometer-alt"></i> BPM</span>
+            <div class="bpm-slider-container">
+                <div class="slider-track"></div>
+                <div class="slider-range" id="bpmRangeFill"></div>
+                <input type="range" id="bpmMin" min="0" max="250" value="0" step="1">
+                <input type="range" id="bpmMax" min="0" max="250" value="250" step="1">
+                <div class="bpm-values">
+                    <span id="bpmMinValue">0</span>
+                    <span id="bpmMaxValue">250</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="search-stats" id="searchStats"></div>
+        <div class="search-stats" id="searchStats"></div>
+
+        <!-- Dynamic Page Content -->
+        <div id="pageContent"></div>
+        
+    </main>
+
+</div>
+
+<!-- Modals -->
+<div id="loginModal" class="modal">
+    <div class="modal-content glass-card">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fas fa-sign-in-alt"></i> Connexion</h3>
+        <input type="text" id="loginUsername" placeholder="Nom d'utilisateur">
+        <input type="password" id="loginPassword" placeholder="Mot de passe">
+        <button id="loginSubmitBtn" class="modal-btn">Se connecter</button>
+        <p id="loginError" class="error-msg"></p>
+    </div>
+</div>
+
+<div id="signupModal" class="modal">
+    <div class="modal-content glass-card">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fas fa-user-plus"></i> Inscription</h3>
+        <input type="text" id="signupUsername" placeholder="Nom d'utilisateur">
+        <input type="email" id="signupEmail" placeholder="Email">
+        <input type="password" id="signupPassword" placeholder="Mot de passe">
+        <select id="signupRole">
+            <option value="member">Membre (commenter et noter)</option>
+            <option value="producer">Producteur (publier + statistiques)</option>
+        </select>
+        <button id="signupSubmitBtn" class="modal-btn">S'inscrire</button>
+        <p id="signupError" class="error-msg"></p>
+    </div>
+</div>
+
+<div id="artistModal" class="modal modal-large">
+    <div class="modal-content glass-card">
+        <span class="close-modal">&times;</span>
+        <div id="artistProfileContent"></div>
+    </div>
+</div>
+
+<div id="avatarModal" class="modal">
+    <div class="modal-content glass-card">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fas fa-image"></i> Changer votre avatar</h3>
+        <div class="avatar-preview" id="avatarPreview">
+            <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="file-modern-wrapper">
+            <label for="avatarFile" class="file-modern-label">
+                <i class="fas fa-upload"></i>
+                <span id="avatarFileName">Choisir une image</span>
+            </label>
+            <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <button id="saveAvatarBtn" class="modal-btn">Enregistrer</button>
+        <p id="avatarError" class="error-msg"></p>
+    </div>
+</div>
+
+<div id="allCommentsModal" class="modal">
+    <div class="modal-content comments-modal-content">
+        <span class="close-modal">&times;</span>
+        <div id="allCommentsContent"></div>
+    </div>
+</div>
+
+<div id="editTrackModal" class="modal">
+    <div class="modal-content edit-modal-content">
+        <span class="close-modal">&times;</span>
+        <div id="editTrackContent"></div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+    <p><i class="fas fa-copyright"></i> MC Djamal - Tous droits réservés 2026</p>
+</footer>
+
+<!-- Point d'entrée principal -->
+<script type="module" src="js/app.js"></script>
+<!-- Core d'abord -->
+<script type="module" src="js/core/config.js"></script>
+<script type="module" src="js/core/utils.js"></script>
+<script type="module" src="js/core/database.js"></script>
+<script type="module" src="js/core/events.js"></script>
+
+<!-- Ensuite les modèles -->
+<script type="module" src="js/models/user.js"></script>
+<script type="module" src="js/models/track.js"></script>
+<script type="module" src="js/models/comment.js"></script>
+<script type="module" src="js/models/rating.js"></script>
+<script type="module" src="js/models/notification.js"></script>
+
+<!-- ... le reste ... -->
+</body>
+</html>

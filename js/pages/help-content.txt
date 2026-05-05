@@ -1,0 +1,31 @@
+AIDE ET FAQ
+
+🔊 Comment écouter un morceau ?
+Cliquez sur le bouton play (▶) sur la carte du morceau. Le lecteur audio démarre automatiquement.
+
+⭐ Comment noter un morceau ?
+Connectez-vous en tant que membre, puis cliquez sur les étoiles sous le morceau.
+
+💬 Comment commenter ?
+Connectez-vous et utilisez le champ de commentaire situé à droite de chaque carte.
+
+📤 Comment publier un morceau ?
+Inscrivez-vous en tant que producteur, puis accédez à l'onglet "Distribuer" dans la barre latérale.
+
+📊 Comment voir mes statistiques ?
+En tant que producteur, allez dans l'onglet "Performances".
+
+🔒 Mot de passe oublié ?
+Contactez l'administrateur via la page "Nous contacter".
+
+📱 Le site est-il responsive ?
+Oui, le site s'adapte à tous les écrans (ordinateur, tablette, mobile).
+
+🎵 Quels formats audio sont acceptés ?
+MP3, WAV et OGG sont acceptés. Taille maximale : 10 Mo.
+
+📄 Puis-je ajouter une license à mon morceau ?
+Oui, lors de l'upload, vous pouvez ajouter un fichier de license (PDF, DOC, TXT - max 250KB).
+
+❓ Autre question ?
+Contactez-nous via l'onglet "Nous contacter".
