@@ -1,13 +1,22 @@
-// ==================== GESTION DE LA BASE DE DONNÉES ====================
 const sqlite3 = require('sqlite3');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
 const db = new sqlite3.Database(path.join(__dirname, 'mcdjamal.db'));
 
-// Création des tables
+// Fonction pour ajouter une colonne sans erreur
+function addColumn(table, column, type, defaultValue = '') {
+    db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${type} DEFAULT '${defaultValue}'`, (err) => {
+        if (err && !err.message.includes('duplicate column name')) {
+            console.log(`⚠️ Note: ${err.message}`);
+        } else if (!err) {
+            console.log(`✅ Colonne ${column} ajoutée à ${table}`);
+        }
+    });
+}
+
 db.serialize(() => {
-    // Table des utilisateurs
+    // === TABLE USERS ===
     db.run(`
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,8 +24,6 @@ db.serialize(() => {
             email TEXT UNIQUE NOT NULL,
             password TEXT NOT NULL,
             role TEXT DEFAULT 'member',
-                    is_verified INTEGER DEFAULT 1,
-
             bio TEXT,
             avatar_url TEXT,
             social_links TEXT,
@@ -27,7 +34,19 @@ db.serialize(() => {
         else console.log('✅ Table users prête');
     });
 
-    // Table des morceaux
+    // Ajout des colonnes supplémentaires (sans erreur)
+    setTimeout(() => {
+        addColumn('users', 'gender', 'TEXT', '');
+        addColumn('users', 'music_preferences', 'TEXT', '');
+        addColumn('users', 'accepted_terms', 'INTEGER', '0');
+        addColumn('users', 'daw', 'TEXT', '');
+        addColumn('users', 'years_experience', 'INTEGER', '0');
+        addColumn('users', 'accepted_copyright', 'INTEGER', '0');
+        addColumn('users', 'is_banned', 'INTEGER', '0');
+        addColumn('users', 'is_verified', 'INTEGER', '1');
+    }, 100);
+
+    // === TABLE TRACKS ===
     db.run(`
         CREATE TABLE IF NOT EXISTS tracks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,7 +69,7 @@ db.serialize(() => {
         else console.log('✅ Table tracks prête');
     });
 
-    // Table des commentaires
+    // === TABLE COMMENTS ===
     db.run(`
         CREATE TABLE IF NOT EXISTS comments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,7 +85,7 @@ db.serialize(() => {
         else console.log('✅ Table comments prête');
     });
 
-    // Table des notes
+    // === TABLE RATINGS ===
     db.run(`
         CREATE TABLE IF NOT EXISTS ratings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,59 +102,92 @@ db.serialize(() => {
         else console.log('✅ Table ratings prête');
     });
 
-    // Table des notifications
+    // === TABLE NOTIFICATIONS ===
     db.run(`
-    CREATE TABLE IF NOT EXISTS notifications (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        from_user_id INTEGER,
-        track_id INTEGER,
-        title TEXT NOT NULL,
-        message TEXT NOT NULL,
-        type TEXT DEFAULT 'info',
-        is_read INTEGER DEFAULT 0,
-        read_at DATETIME,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-        FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE SET NULL,
-        FOREIGN KEY (track_id) REFERENCES tracks(id) ON DELETE CASCADE
-    )
+        CREATE TABLE IF NOT EXISTS notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            from_user_id INTEGER,
+            track_id INTEGER,
+            title TEXT NOT NULL,
+            message TEXT NOT NULL,
+            type TEXT DEFAULT 'info',
+            is_read INTEGER DEFAULT 0,
+            read_at DATETIME,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE SET NULL,
+            FOREIGN KEY (track_id) REFERENCES tracks(id) ON DELETE CASCADE
+        )
     `, (err) => {
         if (err) console.error('Erreur table notifications:', err);
         else console.log('✅ Table notifications prête');
     });
-    db.run("ALTER TABLE notifications ADD COLUMN track_id INTEGER", () => {});
-db.run("ALTER TABLE notifications ADD COLUMN from_user_id INTEGER", () => {});
 
-    // ===== COMPTES PAR DÉFAUT =====
-    
-    // Producteur par défaut (mot de passe: producer123)
-    db.get("SELECT * FROM users WHERE username = 'producer'", (err, row) => {
-        if (!row) {
-            const hashedPassword = bcrypt.hashSync('producer123', 10);
-            db.run(`
-                INSERT INTO users (username, email, password, role, bio)
-                VALUES ('producer', 'producer@mcdjamal.com', ?, 'producer', 'Producteur passionné de musique électronique')
-            `, [hashedPassword], (err) => {
-                if (err) console.error('Erreur création producer:', err);
-                else console.log('✅ Compte producteur créé (producer/producer123)');
-            });
-        }
-    });
+    // === TABLE ANNOUNCEMENTS ===
+    db.run(`
+    CREATE TABLE IF NOT EXISTS announcements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        message TEXT NOT NULL,
+        link TEXT,
+        image_url TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+`, (err) => {
+    if (err) console.error('Erreur table announcements:', err);
+    else console.log('✅ Table announcements prête');
+});
+    // === COMPTES PAR DÉFAUT (après un délai pour permettre l'ajout des colonnes) ===
+    setTimeout(() => {
+        // Admin
+        db.get("SELECT * FROM users WHERE username = 'admin'", (err, row) => {
+            if (!row && !err) {
+                const hashedPassword = bcrypt.hashSync('admin123', 10);
+                db.run(`
+                    INSERT INTO users (username, email, password, role, bio, is_verified, is_banned)
+                    VALUES ('admin', 'admin@mcdjamal.com', ?, 'admin', 'Administrateur', 1, 0)
+                `, [hashedPassword], (err) => {
+                    if (err) console.error('Erreur création admin:', err);
+                    else console.log('✅ Compte admin créé (admin/admin123)');
+                });
+            } else if (row) {
+                console.log('✅ Compte admin existe déjà');
+            }
+        });
 
-    // Membre par défaut (mot de passe: member123)
-    db.get("SELECT * FROM users WHERE username = 'member'", (err, row) => {
-        if (!row) {
-            const hashedPassword = bcrypt.hashSync('member123', 10);
-            db.run(`
-                INSERT INTO users (username, email, password, role, bio)
-                VALUES ('member', 'member@test.com', ?, 'member', 'Amateur de musique')
-            `, [hashedPassword], (err) => {
-                if (err) console.error('Erreur création member:', err);
-                else console.log('✅ Compte membre créé (member/member123)');
-            });
-        }
-    });
+        // Producteur
+        db.get("SELECT * FROM users WHERE username = 'producer'", (err, row) => {
+            if (!row && !err) {
+                const hashedPassword = bcrypt.hashSync('producer123', 10);
+                db.run(`
+                    INSERT INTO users (username, email, password, role, bio, is_verified, is_banned)
+                    VALUES ('producer', 'producer@mcdjamal.com', ?, 'producer', 'Producteur passionné', 1, 0)
+                `, [hashedPassword], (err) => {
+                    if (err) console.error('Erreur création producer:', err);
+                    else console.log('✅ Compte producteur créé (producer/producer123)');
+                });
+            } else if (row) {
+                console.log('✅ Compte producteur existe déjà');
+            }
+        });
+
+        // Membre
+        db.get("SELECT * FROM users WHERE username = 'member'", (err, row) => {
+            if (!row && !err) {
+                const hashedPassword = bcrypt.hashSync('member123', 10);
+                db.run(`
+                    INSERT INTO users (username, email, password, role, bio, is_verified, is_banned)
+                    VALUES ('member', 'member@test.com', ?, 'member', 'Amateur de musique', 1, 0)
+                `, [hashedPassword], (err) => {
+                    if (err) console.error('Erreur création member:', err);
+                    else console.log('✅ Compte membre créé (member/member123)');
+                });
+            } else if (row) {
+                console.log('✅ Compte membre existe déjà');
+            }
+        });
+    }, 500);
 });
 
 module.exports = db;

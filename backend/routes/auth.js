@@ -7,18 +7,26 @@ const router = express.Router();  // ← TRÈS IMPORTANT : Déclarer router
 const JWT_SECRET = 'mcdjamal_secret_key_2026';
 
 // Inscription
+// Dans backend/routes/auth.js
 router.post('/register', (req, res) => {
-    const { username, email, password, role } = req.body;
+    const { username, email, password, role, gender, music_preferences, accepted_terms, daw, years_experience, accepted_copyright } = req.body;
     
     if (!username || !email || !password) {
         return res.status(400).json({ error: 'Champs requis' });
+    }
+    if (!accepted_terms) {
+        return res.status(400).json({ error: 'Vous devez accepter les conditions générales' });
+    }
+    if (role === 'producer' && !accepted_copyright) {
+        return res.status(400).json({ error: 'Les producteurs doivent accepter les termes de copyright' });
     }
 
     const hashedPassword = bcrypt.hashSync(password, 10);
     
     db.run(
-        'INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)',
-        [username, email, hashedPassword, role || 'member'],
+        `INSERT INTO users (username, email, password, role, gender, music_preferences, accepted_terms, daw, years_experience, accepted_copyright)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [username, email, hashedPassword, role || 'member', gender || '', music_preferences || '', accepted_terms || 0, daw || '', years_experience || 0, accepted_copyright || 0],
         function(err) {
             if (err) {
                 return res.status(400).json({ error: 'Nom d\'utilisateur ou email déjà pris' });
