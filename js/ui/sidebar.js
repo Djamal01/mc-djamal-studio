@@ -100,8 +100,24 @@ export function updateSidebarUI() {
             document.body.classList.remove('producer');
             if (producerMenu) producerMenu.style.display = 'none';
         }
-        
-        // Ne pas appeler updateNotificationBadge ici pour éviter les rechargements
+        const statusMap = {
+        'free': '🟢 Gratuit',
+        'premium': '✅​ Premium',
+        'certified': '☑️ Certifié'
+    };
+    const statusText = statusMap[currentUser.account_status] || '🟢 Gratuit';
+    
+    // Ajouter ou mettre à jour l'élément de statut
+    let statusElement = document.getElementById('userAccountStatus');
+    if (!statusElement) {
+        statusElement = document.createElement('div');
+        statusElement.id = 'userAccountStatus';
+        statusElement.className = 'user-status';
+        const userInfoDiv = document.querySelector('.user-info-sidebar');
+        if (userInfoDiv) userInfoDiv.appendChild(statusElement);
+    }
+    statusElement.textContent = statusText;
+    statusElement.style.cssText = 'font-size: 0.65rem; margin-top: 0.2rem; color: var(--accent);';
         
     } else {
         if (sidebarUserName) sidebarUserName.textContent = 'Visiteur';

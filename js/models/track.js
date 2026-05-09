@@ -1,9 +1,17 @@
 // ==================== MODÈLE TRACKS (API) ====================
 import { apiGetAllTracks, apiUploadTrack, apiDeleteTrack, apiUpdateTrack } from '../services/api.js';
 import { getCurrentUser } from '../services/auth.js';
+import { getCache, setCache } from '../core/cache.js';  // ← nouveau, optionnel
 
-export async function getAllTracks() {
-    return await apiGetAllTracks();
+export async function getAllTracks(forceRefresh = false) {
+    const cacheKey = 'all_tracks';
+    if (!forceRefresh) {
+        const cached = getCache(cacheKey);
+        if (cached) return cached;
+    }
+    const tracks = await apiGetAllTracks();
+    setCache(cacheKey, tracks, 300000); // cache 5 minutes
+    return tracks;
 }
 
 export async function getTracksByProducer(producerId) {
@@ -21,15 +29,18 @@ export async function addTrack(trackData, audioFile, coverFile, licenseFile) {
     formData.append('description', trackData.description);
     formData.append('allowDownload', trackData.allowDownload);
     formData.append('audio', audioFile);
-    
     if (coverFile) formData.append('cover', coverFile);
     if (licenseFile) formData.append('license', licenseFile);
-    
-    return await apiUploadTrack(formData);
+    const result = await apiUploadTrack(formData);
+    // Invalider le cache après ajout
+    setCache('all_tracks', null, 0);
+    return result;
 }
 
 export async function deleteTrackById(id) {
-    return await apiDeleteTrack(id);
+    const result = await apiDeleteTrack(id);
+    setCache('all_tracks', null, 0);
+    return result;
 }
 
 export async function updateTrack(trackId, updates) {
@@ -46,6 +57,7 @@ export async function updateTrack(trackId, updates) {
         const error = await response.json();
         throw new Error(error.error || 'Erreur mise à jour');
     }
+    setCache('all_tracks', null, 0);
     return response.json();
 }
 

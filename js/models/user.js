@@ -1,5 +1,6 @@
 // ==================== MODÈLE UTILISATEUR ====================
 const API_URL = 'http://localhost:3001/api';
+import { getCache, setCache } from '../core/cache.js';
 
 export async function getUser(username) {
     try {
@@ -13,7 +14,7 @@ export async function getUser(username) {
 }
 export async function getUserByUsername(username) {
     try {
-        const response = await fetch(`${API_URL}/users/username/${username}`);
+        const response = await fetch(`http://localhost:3001/api/users/username/${username}`);
         if (!response.ok) return null;
         return await response.json();
     } catch (error) {
@@ -32,14 +33,21 @@ export async function getUserById(id) {
     }
 }
 
-export async function getAllUsers() {
+export async function getAllUsers(forceRefresh = false) {
+    const cacheKey = 'all_users';
+    if (!forceRefresh) {
+        const cached = getCache(cacheKey);
+        if (cached) return cached;
+    }
     try {
         const response = await fetch(`${API_URL}/users`);
         if (!response.ok) {
             console.error('Response status:', response.status);
             return [];
         }
-        return await response.json();
+        const users = await response.json();
+        setCache(cacheKey, users, 300000); // cache 5 minutes
+        return users;
     } catch (error) {
         console.error('Erreur getAllUsers:', error);
         return [];

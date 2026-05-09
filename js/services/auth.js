@@ -6,20 +6,36 @@ import { navigateTo } from '../ui/navigation.js';
 import { createNotification } from '../models/notification.js';
 
 let currentUser = null;
+let banCheckInterval = null;
+
+const API_URL = 'http://localhost:3001/api';
 
 export async function login(username, password) {
     try {
-        const user = await apiLogin(username, password);
-        currentUser = user;
-        eventManager.emit(EVENTS.USER_LOGIN, user);
-        showToast(`Bienvenue ${username} !`, 'success');
-        const savedPage = localStorage.getItem('lastPage') || 'home';
-        if (typeof navigateTo === 'function') {
-            navigateTo(savedPage);
+        const response = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await response.json();
+        
+        if (!response.ok) {
+            showToast(data.error || 'Erreur de connexion', 'error');
+            return false;
         }
+        
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('currentUser', JSON.stringify(data.user));
+        currentUser = data.user;
+        eventManager.emit(EVENTS.USER_LOGIN, data.user);
+        showToast(`Bienvenue ${username} !`, 'success');
+        
+        // Démarrer la vérification de bannissement
+        startBanCheck();
+        
         return true;
     } catch (error) {
-        showToast(error.message, 'error');
+        showToast('Erreur de connexion', 'error');
         return false;
     }
 }
@@ -29,7 +45,6 @@ export async function signup(username, email, password, role) {
         const user = await apiRegister(username, email, password, role);
         currentUser = user;
         
-        // Notification de bienvenue
         try {
             await createNotification({
                 user_id: user.id,
@@ -43,6 +58,12 @@ export async function signup(username, email, password, role) {
         
         eventManager.emit(EVENTS.USER_LOGIN, user);
         showToast(`Bienvenue ${username} !`, 'success');
+        if (typeof navigateTo === 'function') {
+            navigateTo('complete-signup');
+        }
+        // Démarrer la vérification de bannissement
+        startBanCheck();
+        
         return true;
     } catch (error) {
         console.error('Erreur signup:', error);
@@ -52,6 +73,10 @@ export async function signup(username, email, password, role) {
 }
 
 export function logout() {
+    if (banCheckInterval) {
+        clearInterval(banCheckInterval);
+        banCheckInterval = null;
+    }
     apiLogout();
     currentUser = null;
     eventManager.emit(EVENTS.USER_LOGOUT);
@@ -73,6 +98,7 @@ export function initAuth() {
     if (savedUser) {
         currentUser = savedUser;
         eventManager.emit(EVENTS.USER_LOGIN, savedUser);
+        startBanCheck();
     }
     return currentUser;
 }
@@ -107,5 +133,40 @@ export async function updateUser(userId, updates) {
     } catch (error) {
         showToast(error.message, 'error');
         return null;
+    }
+}
+
+function getToken() {
+    return localStorage.getItem('token');
+}
+
+export function startBanCheck() {
+    if (banCheckInterval) clearInterval(banCheckInterval);
+    banCheckInterval = setInterval(async () => {
+        const token = getToken();
+        if (!token) return;
+        
+        try {
+            const response = await fetch(`${API_URL}/auth/check-ban`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.status === 403) {
+                clearInterval(banCheckInterval);
+                logout();
+                showToast('Votre compte a été banni. Vous êtes déconnecté.', 'error');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            }
+        } catch(e) {
+            console.error('Erreur vérification bannissement:', e);
+        }
+    }, 30000);
+}
+
+export function stopBanCheck() {
+    if (banCheckInterval) {
+        clearInterval(banCheckInterval);
+        banCheckInterval = null;
     }
 }

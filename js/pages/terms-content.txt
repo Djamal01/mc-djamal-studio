@@ -1,36 +1,137 @@
 CONDITIONS GÉNÉRALES D'UTILISATION
 
+Version 2.0 - Mai 2026
+
+═══════════════════════════════════════════════════════════════
+
 1. OBJET ET NATURE DU SERVICE
-Le présent site est une plateforme de mise en relation et de distribution de productions musicales (beats). Le service est entièrement gratuit. Aucune transaction financière, paiement ou abonnement payant n'est effectué sur le site. Le site agit uniquement en tant qu'hébergeur technique.
+
+Le présent site est une plateforme de mise en relation et de distribution de productions musicales (beats). 
+
+Le service est entièrement gratuit. Aucune transaction financière, paiement ou abonnement payant n'est effectué sur le site. 
+
+Le site agit uniquement en tant qu'hébergeur technique et ne réalise aucune vente ni achat de beats.
+
+───────────────────────────────────────────────────────────────
 
 2. RESPONSABILITÉ DU CONTENU
-L'utilisateur est seul responsable du contenu qu'il publie (fichiers audio, titres, descriptions, images, commentaires).
+
+L'utilisateur est seul responsable du contenu qu'il publie :
+- Fichiers audio
+- Titres et descriptions
+- Images (covers, avatars)
+- Commentaires
+
 Absence de contrôle a priori : Le site n'exerce aucun contrôle préalable sur les fichiers mis en ligne.
+
 Indépendance : Les opinions exprimées dans les commentaires ou les descriptions n'engagent que leurs auteurs.
 
+───────────────────────────────────────────────────────────────
+
 3. PROPRIÉTÉ INTELLECTUELLE ET COPYRIGHT
+
 Le site ne procède à aucune vérification des droits d'auteur liés aux œuvres publiées.
-Responsabilité du Distributeur : Il appartient à l'utilisateur de s'assurer qu'il possède tous les droits nécessaires (compositions originales, samples autorisés, etc.) avant toute publication.
-Gestion des Royalties : Si une œuvre est protégée ou soumise à des droits d'auteur, le distributeur doit impérativement l'indiquer dans les informations supplémentaires du titre. Le site ne gère pas la perception ni la redistribution des droits (SACEM, etc.).
-Litiges entre tiers : En cas de conflit relatif à la propriété musicale (vol de beat, sample non autorisé), le site ne pourra être tenu responsable. La résolution du litige concerne exclusivement les parties impliquées.
+
+Responsabilité du Distributeur : 
+Il appartient à l'utilisateur de s'assurer qu'il possède tous les droits nécessaires avant toute publication :
+- Compositions originales
+- Samples autorisés (licence, creative commons, ou libres de droits)
+- Mélodies et arrangements
+
+Gestion des Royalties : 
+Si une œuvre est protégée ou soumise à des droits d'auteur (SACEM, ASCAP, BMI, etc.), le distributeur doit impérativement l'indiquer dans les informations supplémentaires du titre. 
+Le site ne gère pas la perception ni la redistribution des droits d'auteur.
+
+Litiges entre tiers : 
+En cas de conflit relatif à la propriété musicale (vol de beat, sample non autorisé), le site ne pourra être tenu responsable. 
+La résolution du litige concerne exclusivement les parties impliquées (auteur original vs utilisateur).
+
+───────────────────────────────────────────────────────────────
 
 4. MODÉRATION ET SIGNALEMENTS
+
 Le site met en place un système de modération pour garantir le respect des règles communautaires.
-Signalement : Tout utilisateur peut signaler un contenu jugé illicite ou inapproprié.
-Pouvoir de décision : Après examen d'un signalement, les modérateurs se réservent le droit de maintenir, modifier ou supprimer le contenu.
-Mesures Conservatoires : En cas de litige de propriété intellectuelle avéré ou de signalements répétés, le site se réserve le droit de supprimer le contenu concerné à titre préventif.
+
+Signalement : 
+Tout utilisateur peut signaler un contenu jugé illicite ou inapproprié via la page "Nous contacter".
+
+Pouvoir de décision : 
+Après examen d'un signalement, les modérateurs se réservent le droit de :
+- Maintenir le contenu
+- Modifier le contenu
+- Supprimer le contenu
+
+Mesures Conservatoires : 
+En cas de litige de propriété intellectuelle avéré ou de signalements répétés, le site se réserve le droit de supprimer le contenu concerné à titre préventif.
+
+───────────────────────────────────────────────────────────────
 
 5. SANCTIONS ET RÉSILIATION
+
 Le non-respect des présentes conditions peut entraîner des sanctions immédiates sans préavis :
-a. Suppression de contenu : Si un contenu est supprimé pour non-respect des règles, l'utilisateur recevra une notification directement sur son compte client.
-b. Bannissement/Fermeture de compte : En cas de faute grave ou de récidive, le compte de l'utilisateur peut être fermé définitivement. Dans ce cas, une notification sera envoyée par e-mail à l'adresse renseignée lors de l'inscription.
-c. Droit de retrait : L'équipe de modération peut supprimer tout compte ou contenu sans accord préalable si celui-ci est jugé contraire à l'image ou à la sécurité de la plateforme.
+
+a. Suppression de contenu : 
+Si un contenu est supprimé pour non-respect des règles, l'utilisateur recevra une notification directement sur son compte client.
+
+b. Bannissement temporaire : 
+En cas de première infraction, l'utilisateur peut être banni temporairement (7 à 30 jours).
+
+c. Bannissement définitif/Fermeture de compte : 
+En cas de faute grave (harcèlement, usurpation d'identité, vol de contenu) ou de récidive, le compte de l'utilisateur peut être fermé définitivement. 
+Dans ce cas, une notification sera envoyée par e-mail à l'adresse renseignée lors de l'inscription.
+
+d. Droit de retrait : 
+L'équipe de modération peut supprimer tout compte ou contenu sans accord préalable si celui-ci est jugé contraire à l'image ou à la sécurité de la plateforme.
+
+───────────────────────────────────────────────────────────────
 
 6. DISPONIBILITÉ DU SERVICE
-Bien que nous fassions de notre mieux pour maintenir le site en ligne, nous ne garantissons pas un accès ininterrompu. Le site se réserve le droit de suspendre le service pour maintenance ou de cesser son activité à tout moment, sans indemnité, s'agissant d'un service gratuit.
+
+Bien que nous fassions de notre mieux pour maintenir le site en ligne, nous ne garantissons pas un accès ininterrompu.
+
+Le site se réserve le droit de :
+- Suspendre le service pour maintenance
+- Cesser son activité à tout moment, sans indemnité (service gratuit)
+
+───────────────────────────────────────────────────────────────
 
 7. DONNÉES PERSONNELLES
-En utilisant ce site, vous acceptez que certaines données (e-mail, logs de connexion) soient conservées pour le bon fonctionnement du service et de la modération. Conformément aux lois en vigueur, vous disposez d'un droit d'accès et de suppression de vos données.
+
+En utilisant ce site, vous acceptez que certaines données soient conservées pour le bon fonctionnement du service et de la modération :
+
+Données collectées :
+- Email
+- Logs de connexion (IP, date, heure)
+- Historique des actions (uploads, commentaires, notes)
+
+Conformément aux lois en vigueur, vous disposez :
+- D'un droit d'accès à vos données
+- D'un droit de rectification
+- D'un droit de suppression
+
+Pour exercer ces droits, contactez l'administrateur via la page "Nous contacter".
+
+───────────────────────────────────────────────────────────────
 
 8. MODIFICATIONS DES CONDITIONS
-Nous nous réservons le droit de modifier ces termes à tout moment pour les adapter aux évolutions du site. Il est conseillé de consulter cette page régulièrement.
+
+Nous nous réservons le droit de modifier ces termes à tout moment pour les adapter aux évolutions du site.
+
+Les modifications entrent en vigueur dès leur publication sur cette page.
+
+Il est conseillé de consulter cette page régulièrement.
+
+───────────────────────────────────────────────────────────────
+
+9. CONTACT
+
+Pour toute question concernant ces conditions :
+- Email : henintsoaclyde@gmail.com
+- Instagram : @MC_Djamal
+- SoundCloud : MC Djamal
+
+═══════════════════════════════════════════════════════════════
+
+En utilisant ce site, vous reconnaissez avoir lu, compris et accepté l'intégralité des présentes conditions générales d'utilisation.
+
+© 2026 MC Djamal Studio - Tous droits réservés

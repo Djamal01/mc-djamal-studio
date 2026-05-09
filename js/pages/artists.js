@@ -13,13 +13,11 @@ export async function renderArtistsPage(containerId) {
         const users = await getAllUsers();
         console.log('Tous les utilisateurs:', users);
         
-        // Filtrer uniquement les producteurs
         const producers = users.filter(u => u.role === 'producer');
         console.log('Producteurs:', producers);
         
         const allTracks = await getAllTracks();
         
-        // Compter les morceaux par producteur
         const trackCount = {};
         allTracks.forEach(track => {
             if (track.producer_id) {
@@ -92,6 +90,189 @@ export async function renderArtistsPage(containerId) {
     }
 }
 
+// ==================== VIEW ARTIST PROFILE ====================
+export async function viewArtistProfile(username) {
+    console.log('viewArtistProfile pour:', username);
+    
+    try {
+        const { getUserByUsername } = await import('../models/user.js');
+        const { getAllTracks } = await import('../models/track.js');
+        const { renderMinimalTracks } = await import('../components/card-minimal.js');
+        const { escapeHtml, showToast } = await import('../core/utils.js');
+        
+        const artist = await getUserByUsername(username);
+        if (!artist) {
+            showToast('Artiste non trouvé', 'error');
+            return;
+        }
+        
+        const allTracks = await getAllTracks();
+        const artistTracks = allTracks.filter(t => t.producer_id === artist.id);
+        
+        const modal = document.getElementById('artistModal');
+        const content = document.getElementById('artistProfileContent');
+        
+        if (!modal || !content) return;
+        
+        let avatarHtml = '<i class="fas fa-user" style="font-size: 2rem; color: #0a0a1a;"></i>';
+        if (artist.avatar_url) {
+            avatarHtml = `<img src="http://localhost:3001${artist.avatar_url}" style="width:100%; height:100%; object-fit:cover;">`;
+        }
+        
+        let socialLinks = {};
+        try {
+            if (artist.social_links) {
+                if (typeof artist.social_links === 'object') {
+                    socialLinks = artist.social_links;
+                } else if (typeof artist.social_links === 'string') {
+                    socialLinks = JSON.parse(artist.social_links);
+                }
+            }
+        } catch(e) {
+            console.warn('Erreur parsing social_links:', e);
+            socialLinks = {};
+        }
+        
+        console.log('Réseaux sociaux artiste:', socialLinks);
+        
+        function getSocialUrl(platform, value) {
+            if (!value) return null;
+            const cleanId = value.trim().replace(/^@/, '');
+            
+            switch(platform) {
+                case 'facebook':
+                    return `https://facebook.com/${cleanId}`;
+                case 'instagram':
+                    return `https://instagram.com/${cleanId}`;
+                case 'youtube':
+                    if (cleanId.includes('youtube.com') || cleanId.includes('youtu.be')) return cleanId;
+                    return `https://youtube.com/@${cleanId}`;
+                case 'soundcloud':
+                    if (cleanId.includes('soundcloud.com')) return cleanId;
+                    return `https://soundcloud.com/${cleanId}`;
+                case 'website':
+                    if (!cleanId.startsWith('http')) return `https://${cleanId}`;
+                    return cleanId;
+                case 'email':
+                    return `mailto:${cleanId}`;
+                default:
+                    return null;
+            }
+        }
+        
+        const socialItems = [];
+        
+        if (socialLinks.facebook) {
+            const url = getSocialUrl('facebook', socialLinks.facebook);
+            socialItems.push(`
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fab fa-facebook"></i> 
+                    <span>Facebook: ${escapeHtml(socialLinks.facebook)}</span>
+                </a>
+            `);
+        }
+        
+        if (socialLinks.instagram) {
+            const url = getSocialUrl('instagram', socialLinks.instagram);
+            socialItems.push(`
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fab fa-instagram"></i> 
+                    <span>Instagram: ${escapeHtml(socialLinks.instagram)}</span>
+                </a>
+            `);
+        }
+        
+        if (socialLinks.youtube) {
+            const url = getSocialUrl('youtube', socialLinks.youtube);
+            socialItems.push(`
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fab fa-youtube"></i> 
+                    <span>YouTube: ${escapeHtml(socialLinks.youtube)}</span>
+                </a>
+            `);
+        }
+        
+        if (socialLinks.soundcloud) {
+            const url = getSocialUrl('soundcloud', socialLinks.soundcloud);
+            socialItems.push(`
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fab fa-soundcloud"></i> 
+                    <span>SoundCloud: ${escapeHtml(socialLinks.soundcloud)}</span>
+                </a>
+            `);
+        }
+        
+        if (socialLinks.website) {
+            const url = getSocialUrl('website', socialLinks.website);
+            socialItems.push(`
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fas fa-globe"></i> 
+                    <span>Site web: ${escapeHtml(socialLinks.website)}</span>
+                </a>
+            `);
+        }
+        
+        if (socialLinks.email) {
+            const url = getSocialUrl('email', socialLinks.email);
+            socialItems.push(`
+                <a href="${url}" class="social-link">
+                    <i class="fas fa-envelope"></i> 
+                    <span>Email: ${escapeHtml(socialLinks.email)}</span>
+                </a>
+            `);
+        }
+        
+        const socialHtml = socialItems.length > 0 
+            ? `<div class="social-links" style="display: flex; flex-direction: column; gap: 0.5rem; align-items: center; margin-top: 1rem;">${socialItems.join('')}</div>`
+            : '<div class="social-links" style="text-align: center; margin-top: 1rem; color: var(--text-secondary);"><i class="fas fa-link"></i> Aucun réseau social renseigné</div>';
+        
+       content.innerHTML = `
+    <div class="artist-profile-modal" style="max-height: 80vh; overflow-y: auto;">
+        <div class="artist-header-modal" style="text-align: center; padding: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+            <div class="artist-avatar-modal" style="width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; overflow: hidden; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet)); display: flex; align-items: center; justify-content: center;">
+                ${avatarHtml}
+            </div>
+            <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">${escapeHtml(artist.username)}</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">${escapeHtml(artist.bio || 'Producteur passionné')}</p>
+            <button id="shareProfileBtn" class="auth-btn" style="margin: 0.5rem auto; background: var(--accent);">Partager le profil</button>
+            ${socialHtml}
+        </div>
+        <div style="padding: 1rem;">
+            <h4 style="margin-bottom: 1rem; color: var(--neon-cyan);">Productions (${artistTracks.length})</h4>
+            <div id="artistTracksList" class="tracks-grid"></div>
+        </div>
+    </div>
+`;
+        
+        await renderMinimalTracks(artistTracks, 'artistTracksList', false);
+        modal.style.display = 'block';
+        setTimeout(() => {
+    const shareProfileBtn = document.getElementById('shareProfileBtn');
+    if (shareProfileBtn) {
+        // Supprimer l'ancien écouteur en clonant
+        const newShareBtn = shareProfileBtn.cloneNode(true);
+        shareProfileBtn.parentNode.replaceChild(newShareBtn, shareProfileBtn);
+        
+        newShareBtn.onclick = async (e) => {
+            e.stopPropagation();
+            const { getArtistShareUrl, copyToClipboard } = await import('../core/utils.js');
+            const url = getArtistShareUrl(artist.username);
+            copyToClipboard(url, '👤 Lien du profil copié !');
+        };
+    }
+}, 100);
+        const closeBtn = modal.querySelector('.close-modal');
+        if (closeBtn) closeBtn.onclick = () => modal.style.display = 'none';
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+        
+    } catch (error) {
+        console.error('Erreur viewArtistProfile:', error);
+        const { showToast } = await import('../core/utils.js');
+        showToast('Erreur lors du chargement', 'error');
+    }
+}
+
+// ==================== EXPORT POUR NAVIGATION ====================
 export async function loadPage(containerId) {
     await renderArtistsPage(containerId);
 }

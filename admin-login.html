@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion Admin - MC DJAMAL Studio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin-style.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+        }
+        .login-container h2 {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .login-container input {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .login-container button {
+            width: 100%;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .back-link a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2><i class="fas fa-shield-alt"></i> Administration</h2>
+        <input type="text" id="adminUsername" placeholder="Nom d'utilisateur">
+        <input type="password" id="adminPassword" placeholder="Mot de passe">
+        <button id="adminLoginBtn" class="btn-primary">Se connecter</button>
+        <div id="loginError" class="error-msg" style="margin-top: 1rem;"></div>
+        <div class="back-link">
+            <a href="/">← Retour au site</a>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        
+        document.getElementById('adminLoginBtn').onclick = async () => {
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const errorEl = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                errorEl.textContent = 'Veuillez remplir tous les champs';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                
+                if (data.user.role !== 'admin') {
+                    errorEl.textContent = 'Accès non autorisé. Compte administrateur requis.';
+                    return;
+                }
+                
+                localStorage.setItem('adminToken', data.token);
+                window.location.href = '/admin.html';
+            } catch (err) {
+                errorEl.textContent = err.message || 'Erreur de connexion';
+            }
+        };
+        
+        document.getElementById('adminPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
+        });
+    </script>
+</body>
+</html>

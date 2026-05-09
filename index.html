@@ -16,9 +16,7 @@
 </head>
 <body class="dark-mode">
 <div class="app-container">
-    
     <!-- Theme Toggle -->
-    
     <!-- Sidebar Toggle (mobile) -->
     <button class="sidebar-toggle" id="sidebarToggle">
         <i class="fas fa-bars"></i>
@@ -31,7 +29,7 @@
                 <i class="fas fa-head-side-vr"></i>
             </div>
             <h2>Bienvenue sur MC DJAMAL Studio</h2>
-            <p>L'espace où la musique futuriste rencontre l'innovation</p>
+            <p> visitez et Exposez dans la galerie d'art de beat-making</p>
             <div class="welcome-features">
                 <span><i class="fas fa-music"></i> Découvrez</span>
                 <span><i class="fas fa-star"></i> Notez</span>
@@ -112,12 +110,12 @@
         
         <div class="sidebar-footer">
             <div class="user-info-sidebar" id="userInfoSidebar">
-                <div class="user-avatar-small" id="userAvatarSmall">
-                    <i class="fas fa-user-circle"></i>
-                </div>
+<a href="#" class="nav-item" data-page="settings">
+    <i class="fas fa-cog"></i>
+    <span>Paramètres</span>
+</a>
                 <div>
                     <div class="user-name" id="sidebarUserName">Visiteur</div>
-                    <div class="user-role" id="sidebarUserRole"></div>
                 </div>
             </div>
             <div class="auth-buttons-sidebar" id="authButtonsSidebar">
@@ -156,6 +154,7 @@
             </div>
         </div>
     </div>
+    
 </div>
 <div class="search-stats" id="searchStats"></div>
         <div class="search-stats" id="searchStats"></div>
@@ -172,25 +171,49 @@
     <div class="modal-content glass-card">
         <span class="close-modal">&times;</span>
         <h3><i class="fas fa-sign-in-alt"></i> Connexion</h3>
-        <input type="text" id="loginUsername" placeholder="Nom d'utilisateur">
-        <input type="password" id="loginPassword" placeholder="Mot de passe">
+        <input type="text" id="loginUsername" placeholder="Nom d'utilisateur" maxlength="20">
+        <input type="password" id="loginPassword" placeholder="Mot de passe" maxlength="50">
+        <div style="text-align: center; margin-top: 0.5rem;">
+            <a href="#" id="forgotPasswordLink" style="color: var(--accent); font-size: 0.8rem; text-decoration: none;">Mot de passe oublié ?</a>
+        </div>
         <button id="loginSubmitBtn" class="modal-btn">Se connecter</button>
         <p id="loginError" class="error-msg"></p>
     </div>
 </div>
-
+<!-- Modale mot de passe oublié -->
+<div id="forgotPasswordModal" class="modal">
+    <div class="modal-content glass-card">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fas fa-key"></i> Réinitialisation du mot de passe</h3>
+        <p style="font-size: 0.8rem; margin-bottom: 1rem;">Entrez votre email, un lien de réinitialisation vous sera envoyé.</p>
+        <input type="email" id="resetEmail" placeholder="Votre email" maxlength="100">
+        <button id="sendResetLinkBtn" class="modal-btn">Envoyer le lien</button>
+        <p id="resetError" class="error-msg"></p>
+    </div>
+</div>
+<!-- Modale réinitialisation mot de passe -->
+<div id="resetPasswordModal" class="modal">
+    <div class="modal-content glass-card">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fas fa-lock"></i> Nouveau mot de passe</h3>
+        <input type="password" id="newPassword" placeholder="Nouveau mot de passe" maxlength="50">
+        <input type="password" id="confirmNewPassword" placeholder="Confirmer le mot de passe" maxlength="50">
+        <button id="resetPasswordBtn" class="modal-btn">Modifier</button>
+        <p id="resetPasswordError" class="error-msg"></p>
+    </div>
+</div>
 <div id="signupModal" class="modal">
     <div class="modal-content glass-card">
         <span class="close-modal">&times;</span>
-        <h3><i class="fas fa-user-plus"></i> Inscription</h3>
-        <input type="text" id="signupUsername" placeholder="Nom d'utilisateur">
-        <input type="email" id="signupEmail" placeholder="Email">
-        <input type="password" id="signupPassword" placeholder="Mot de passe">
-        <select id="signupRole">
-            <option value="member">Membre (commenter et noter)</option>
-            <option value="producer">Producteur (publier + statistiques)</option>
-        </select>
-        <button id="signupSubmitBtn" class="modal-btn">S'inscrire</button>
+        <h3><i class="fas fa-user-plus"></i> Inscription - Étape 1/2</h3>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">Créez votre compte en quelques secondes</p>
+        
+        <input type="text" id="signupUsername" placeholder="Nom d'utilisateur *" maxlength="20">
+        <input type="email" id="signupEmail" placeholder="Email *" maxlength="100">
+        <input type="password" id="signupPassword" placeholder="Mot de passe *" maxlength="50">
+        <input type="password" id="signupConfirmPassword" placeholder="Confirmer le mot de passe *" maxlength="50">
+        
+        <button id="signupSubmitBtn" class="modal-btn">Continuer</button>
         <p id="signupError" class="error-msg"></p>
     </div>
 </div>
@@ -256,5 +279,23 @@
 <script type="module" src="js/models/notification.js"></script>
 
 <!-- ... le reste ... -->
+ <script>
+    let reloadCount = 0;
+    let lastReloadTime = Date.now();
+    
+    window.addEventListener('beforeunload', () => {
+        const now = Date.now();
+        if (now - lastReloadTime < 60000) {
+            reloadCount++;
+            if (reloadCount > 3) {
+                alert('Trop de rechargements, veuillez patienter.');
+                setTimeout(() => {}, 1000);
+            }
+        } else {
+            reloadCount = 0;
+        }
+        lastReloadTime = now;
+    });
+</script>
 </body>
 </html>

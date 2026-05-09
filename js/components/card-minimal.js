@@ -1,13 +1,15 @@
 // ==================== COMPOSANT CARTE MINIMALISTE ====================
-import { escapeHtml, formatDate } from '../core/utils.js';
+import { escapeHtml, formatDate, showToast ,showConfirmDialog} from '../core/utils.js';
 import { getCurrentUser, isMember } from '../services/auth.js';
 import { renderStars, attachRatingEvents } from './rating-stars.js';
 import { renderCommentForm, attachCommentFormEvents } from './comment-form.js';
-import { initPlayer } from '../services/player.js';
 import { getRatingsByTrack, getUserRating } from '../models/rating.js';
 import { getCommentsByTrack } from '../models/comment.js';
 import { deleteTrackById } from '../models/track.js';
-import { renderAudioPlayer, initAudioPlayerOnCard } from './player-ui.js';
+import { renderAudioPlayer, initAudioPlayerOnCard } from './player-ui.js'; 
+import { showLoginModal } from './modals.js';
+import { canPerformAction, incrementActionCount, ACTIONS } from '../services/limits.js';
+
 
 function parseTags(tags) {
     if (!tags) return [];
@@ -54,7 +56,6 @@ export async function createMinimalTrackCard(track, options = {}) {
     const tagsHtml = tagsArray.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
     const starsHtml = renderStars(avgRating, userRating, track.id);
     
-    // Récupérer le nom de l'artiste
     const producerName = track.producer_name || track.producer || 'Inconnu';
     
     const card = document.createElement('div');
@@ -83,11 +84,14 @@ export async function createMinimalTrackCard(track, options = {}) {
                         <button class="minimal-expand-btn" data-expanded="false" title="Détails">
                             <i class="fas fa-chevron-down"></i>
                         </button>
+                        <button class="minimal-share-btn" data-id="${track.id}" title="Partager">
+    <i class="fas fa-share-alt"></i>
+</button>
                     </div>
                 </div>
-                 <div class="minimal-player-line" id="player-mini-${track.id}">
-            ${renderAudioPlayer(track.id, audioUrl)}
-        </div>
+                <div class="minimal-player-line" id="player-mini-${track.id}">
+                    ${renderAudioPlayer(track.id, audioUrl)}
+                </div>
             </div>
         </div>
         <div class="minimal-track-details">
@@ -97,21 +101,32 @@ export async function createMinimalTrackCard(track, options = {}) {
                 <div class="detail-item"><i class="fas fa-music"></i> Tonalité: ${track.key || '---'}</div>
                 <div class="detail-item"><i class="fas fa-download"></i> Téléchargement: ${track.allow_download ? 'Autorisé' : 'Non autorisé'}</div>
             </div>
-            <div class="detail-description">${escapeHtml(track.description || 'Aucune description')}</div>
+<div class="detail-description" style="white-space: pre-wrap;">${escapeHtml(track.description || 'Aucune description')}</div>
             <div class="rating-row" id="rating-${track.id}">${starsHtml}</div>
             ${canDownload ? `<button class="download-btn" data-url="${audioUrl}" data-title="${track.title}"><i class="fas fa-download"></i> Télécharger</button>` : ''}
             <div class="comments-preview" data-track-id="${track.id}" style="cursor:pointer; margin: 0.5rem 0;">
-    <i class="fas fa-comment-dots"></i> Voir les commentaires (${comments.length})
-</div>
-${renderCommentForm(track.id, refreshCallback)}
+                <i class="fas fa-comment-dots"></i> Voir les commentaires (${comments.length})
+            </div>
+            ${renderCommentForm(track.id, refreshCallback)}
             ${showDelete && isOwner ? `<button class="delete-track-btn" data-id="${track.id}"><i class="fas fa-trash-alt"></i> Supprimer</button>` : ''}
         </div>
     `;
-    
+ 
+// Bouton partager
+const shareBtn = card.querySelector('.minimal-share-btn');
+if (shareBtn) {
+    shareBtn.onclick = async (e) => {
+        e.stopPropagation();
+        const { getTrackShareUrl, copyToClipboard } = await import('../core/utils.js');
+        const url = getTrackShareUrl(track.id);
+        await copyToClipboard(url, '🔗 Lien du morceau copié !');
+    };
+}
+    // Initialiser le lecteur audio avec la bonne fonction
     const playerContainer = card.querySelector(`#player-mini-${track.id}`);
     if (playerContainer && audioUrl) {
-    initAudioPlayerOnCard(card, track.id, audioUrl);
-}
+        initAudioPlayerOnCard(card, track.id, audioUrl);  // ← MODIFIÉ
+    }
     
     // Expand button
     const expandBtn = card.querySelector('.minimal-expand-btn');
@@ -135,31 +150,59 @@ ${renderCommentForm(track.id, refreshCallback)}
     if (ratingContainer) attachRatingEvents(ratingContainer, track.id, refreshCallback);
     
     const downloadBtn = card.querySelector('.download-btn');
-    if (downloadBtn) {
-        downloadBtn.onclick = (e) => {
-            e.stopPropagation();
-            const url = downloadBtn.dataset.url;
-            const title = downloadBtn.dataset.title;
-            if (url) {
+if (downloadBtn) {
+    downloadBtn.onclick = async (e) => {
+        e.stopPropagation();
+        
+        console.log('Clic sur téléchargement');
+        
+        // 1. Vérifier la limite
+        const canDownload = await canPerformAction(ACTIONS.DOWNLOAD, true);
+        console.log('Peut télécharger?', canDownload);
+        
+        if (!canDownload) return;
+        
+        const url = downloadBtn.dataset.url;
+        const title = downloadBtn.dataset.title;
+        
+        if (url) {
+            try {
+                // 2. Incrémenter d'abord le compteur
+                await incrementActionCount(ACTIONS.DOWNLOAD);
+                console.log('Compteur incrémenté');
+                
+                // 3. Puis télécharger
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url;
+                a.href = blobUrl;
                 a.download = `${title}.mp3`;
+                document.body.appendChild(a);
                 a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+                
+                showToast(`Téléchargement de "${title}" démarré`, 'success');
+            } catch (error) {
+                console.error('Erreur téléchargement:', error);
+                showToast('Erreur lors du téléchargement', 'error');
             }
-        };
-    }
-    
-    const preview = card.querySelector('.comments-preview');
-if (preview) {
-    preview.onclick = () => {
-        console.log('Clic sur commentaires pour track:', track.id);
-        if (typeof window.openAllCommentsModal === 'function') {
-            window.openAllCommentsModal(track.id);
-        } else {
-            console.error('openAllCommentsModal non défini');
         }
     };
 }
+    
+    const preview = card.querySelector('.comments-preview');
+    if (preview) {
+        preview.onclick = () => {
+            console.log('Clic sur commentaires pour track:', track.id);
+            if (typeof window.openAllCommentsModal === 'function') {
+                window.openAllCommentsModal(track.id);
+            } else {
+                console.error('openAllCommentsModal non défini');
+            }
+        };
+    }
 
     attachCommentFormEvents(card, track.id, refreshCallback);
     
@@ -175,33 +218,38 @@ if (preview) {
     }
     
     const editBtn = card.querySelector('.minimal-edit-btn');
-if (editBtn && typeof window.openEditModal === 'function') {
-    editBtn.onclick = (e) => {
-        e.stopPropagation();
-        window.openEditModal(
-            track.id, 
-            track.title, 
-            track.description || '', 
-            track.tags || [], 
-            track.bpm || '', 
-            track.key || '', 
-            track.allow_download === 1
-        );
-    };
-}
-    
+    if (editBtn && typeof window.openEditModal === 'function') {
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            window.openEditModal(
+                track.id, 
+                track.title, 
+                track.description || '', 
+                track.tags || [], 
+                track.bpm || '', 
+                track.key || '', 
+                track.allow_download === 1
+            );
+        };
+    }
+
     const deleteBtn = card.querySelector('.delete-track-btn');
     if (deleteBtn) {
         deleteBtn.onclick = async (e) => {
             e.stopPropagation();
-            if (confirm('Supprimer ce morceau ?')) {
-                await deleteTrackById(track.id);
-                if (onDelete) onDelete(track.id);
-                if (refreshCallback) refreshCallback();
+            const confirmed = await showConfirmDialog(`Êtes-vous sûr de vouloir supprimer le morceau "${track.title}" ? Cette action est irréversible.`, 'danger');
+            if (confirmed) {
+                try {
+                    await deleteTrackById(track.id);
+                    if (onDelete) onDelete(track.id);
+                    if (refreshCallback) refreshCallback();
+                    showToast(`"${track.title}" a été supprimé.`, 'success');
+                } catch (error) {
+                    showToast('Erreur lors de la suppression du morceau', 'error');
+                }
             }
         };
     }
-    
     return { card, audioUrl };
 }
 

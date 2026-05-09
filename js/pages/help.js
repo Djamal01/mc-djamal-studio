@@ -10,44 +10,59 @@ export async function renderHelpPage(containerId) {
         const response = await fetch('js/pages/help-content.txt');
         const content = await response.text();
         
-        // Parser le contenu
+        // Traitement du contenu
         const lines = content.split('\n');
         let html = '<div class="help-container">';
-        let currentSection = '';
+        let inCodeBlock = false;
         
         for (let line of lines) {
-            line = line.trim();
-            if (line === '') continue;
+            line = line.trimEnd();
             
-            // Détecter les titres de section (sans ===)
-            if (line === line.toUpperCase() && line.length > 5 && !line.includes('?') && !line.includes('🔊')) {
-                html += `<h2 class="section-title">${line}</h2>`;
+            // Détecter les titres de section (lignes avec des caractères spéciaux)
+            if (line.startsWith('═══════════════════════════════════════════════════════════════')) {
+                continue; // Ignorer les séparateurs
             }
-            // Détecter les questions avec emoji
-            else if (line.match(/[🔊⭐💬📤📊🔒📱🎵📄❓]/)) {
-                const match = line.match(/^([🔊⭐💬📤📊🔒📱🎵📄❓])\s*(.+)/);
-                if (match) {
-                    const emoji = match[1];
-                    const question = match[2];
-                    html += `
-                        <div class="faq-item">
-                            <h3>${emoji} ${question}</h3>
-                        </div>
-                    `;
-                }
+            else if (line.startsWith('───────────────────────────────────────────────────────────────')) {
+                html += '<hr style="margin: 1.5rem 0; border-color: var(--border-color);">';
             }
-            // Détecter les réponses
-            else if (line.startsWith('Cliquez') || line.startsWith('Connectez') || line.startsWith('Inscrivez') || 
-                     line.startsWith('En tant que') || line.startsWith('Oui') || line.startsWith('Contactez') ||
-                     line.startsWith('MP3') || line.startsWith('Le site')) {
-                html += `<p class="faq-answer">${line}</p>`;
+            // Titre principal
+            else if (line.startsWith('🎵') && line.includes('MC DJAMAL STUDIO')) {
+                html += `<h1 class="section-title" style="font-size: 1.5rem; margin-bottom: 1rem;">${escapeHtmlStatic(line)}</h1>`;
             }
+            // Sous-titre avec emoji (question ou section)
+            else if (line.match(/^[🔊⭐💬📤📊👤🔗🔔🎨🔒📱❓📧]/)) {
+                const emoji = line.charAt(0);
+                const title = line.substring(1).trim();
+                html += `<h2 class="faq-item" style="font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.8rem; color: var(--accent);">${emoji} ${escapeHtmlStatic(title)}</h2>`;
+            }
+            // Questions FAQ
+            else if (line.startsWith('Q:')) {
+                html += `<div style="margin: 1rem 0 0.5rem 0;"><strong style="color: var(--accent);">${escapeHtmlStatic(line)}</strong></div>`;
+            }
+            // Réponses FAQ
+            else if (line.startsWith('R:')) {
+                html += `<div style="margin-left: 1rem; margin-bottom: 0.8rem; color: var(--text-secondary);">${escapeHtmlStatic(line)}</div>`;
+            }
+            // Ligne vide
+            else if (line === '') {
+                // Ne rien faire
+            }
+            // Texte normal
             else {
-                html += `<p>${line}</p>`;
+                if (line.startsWith('- ')) {
+                    html += `<div style="margin-left: 1rem; margin-bottom: 0.3rem;">• ${escapeHtmlStatic(line.substring(2))}</div>`;
+                } else {
+                    html += `<p style="margin-bottom: 0.5rem; line-height: 1.6;">${escapeHtmlStatic(line)}</p>`;
+                }
             }
         }
         
-        html += '</div>';
+        html += `
+            <div class="terms-footer" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.8rem;">
+                <p><i class="fas fa-calendar-alt"></i> Dernière mise à jour : Mai 2026</p>
+            </div>
+        </div>`;
+        
         container.innerHTML = html;
         
     } catch (error) {
@@ -60,6 +75,11 @@ export async function renderHelpPage(containerId) {
             </div>
         `;
     }
+}
+
+function escapeHtmlStatic(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
 }
 
 export async function loadPage(containerId) {

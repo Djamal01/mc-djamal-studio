@@ -56,7 +56,9 @@ router.post('/login', (req, res) => {
         if (err || !user) {
             return res.status(401).json({ error: 'Identifiants incorrects' });
         }
-        
+        if (user.is_banned === 1) {
+            return res.status(403).json({ error: 'Votre compte a été banni. Contactez l\'administrateur.' });
+        }
         const validPassword = bcrypt.compareSync(password, user.password);
         if (!validPassword) {
             return res.status(401).json({ error: 'Identifiants incorrects' });

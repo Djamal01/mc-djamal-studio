@@ -15,8 +15,7 @@ export function renderComment(comment, onAuthorClick) {
                 </span>
                 <span class="comment-date">${formatTimeAgo(comment.date)}</span>
             </div>
-            <div class="comment-text">${escapeHtml(comment.text)}</div>
-        </div>
+<div class="comment-text" style="white-space: pre-wrap;">${escapeHtml(comment.text)}</div>        </div>
     `;
 }
 

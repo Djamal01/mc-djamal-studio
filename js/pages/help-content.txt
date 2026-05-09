@@ -1,31 +1,158 @@
-AIDE ET FAQ
+🎵 MC DJAMAL STUDIO - GUIDE D'UTILISATION
 
-🔊 Comment écouter un morceau ?
-Cliquez sur le bouton play (▶) sur la carte du morceau. Le lecteur audio démarre automatiquement.
+═══════════════════════════════════════════════════════════════
 
-⭐ Comment noter un morceau ?
-Connectez-vous en tant que membre, puis cliquez sur les étoiles sous le morceau.
+🔊 COMMENT ÉCOUTER UN MORCEAU ?
 
-💬 Comment commenter ?
-Connectez-vous et utilisez le champ de commentaire situé à droite de chaque carte.
+Cliquez sur le bouton lecture (▶) sur la carte du morceau. Le lecteur audio se lance automatiquement.
+- La barre de progression permet d'avancer/reculer dans le morceau
+- Le volume est réglable via l'icône haut-parleur
+- Le compteur d'écoutes s'incrémente après 50% du morceau écouté
 
-📤 Comment publier un morceau ?
+───────────────────────────────────────────────────────────────
+
+⭐ COMMENT NOTER UN MORCEAU ?
+
+Connectez-vous en tant que membre, puis cliquez sur les étoiles (1 à 5) sous le morceau.
+- La note moyenne est visible par tous
+- Vous pouvez modifier votre note à tout moment
+- Le producteur reçoit une notification de votre note
+
+───────────────────────────────────────────────────────────────
+
+💬 COMMENT COMMENTER ?
+
+Connectez-vous et utilisez le champ "Ajouter un commentaire" situé sous chaque morceau.
+- Les commentaires sont publics
+- Cliquez sur le nom d'un utilisateur pour voir son profil
+- Les producteurs reçoivent des notifications pour les nouveaux commentaires
+
+───────────────────────────────────────────────────────────────
+
+📤 COMMENT PUBLIER UN MORCEAU ?
+
 Inscrivez-vous en tant que producteur, puis accédez à l'onglet "Distribuer" dans la barre latérale.
+Formats acceptés :
+- Audio : MP3, WAV, OGG (max 10 Mo)
+- Cover : JPG, PNG, WEBP
+- License : PDF, DOC, TXT (max 250 Ko)
 
-📊 Comment voir mes statistiques ?
+Renseignez les informations :
+- Titre (obligatoire)
+- Tags (genre, ambiance - max 10)
+- BPM et tonalité
+- Description
+- Option de téléchargement pour les membres
+
+───────────────────────────────────────────────────────────────
+
+📊 COMMENT VOIR MES STATISTIQUES ?
+
 En tant que producteur, allez dans l'onglet "Performances".
+Vous y trouverez :
+- Nombre de morceaux publiés
+- Nombre total d'écoutes
+- Note moyenne (sur 5)
+- Nombre de commentaires reçus
+- Classement de vos morceaux par popularité
 
-🔒 Mot de passe oublié ?
-Contactez l'administrateur via la page "Nous contacter".
+───────────────────────────────────────────────────────────────
 
-📱 Le site est-il responsive ?
-Oui, le site s'adapte à tous les écrans (ordinateur, tablette, mobile).
+👤 MON COMPTE ET PARAMÈTRES
 
-🎵 Quels formats audio sont acceptés ?
-MP3, WAV et OGG sont acceptés. Taille maximale : 10 Mo.
+Dans l'onglet "Mon compte" vous pouvez :
+- Modifier votre bio
+- Changer votre avatar (compression automatique)
+- Ajouter vos réseaux sociaux (Facebook, Instagram, YouTube, SoundCloud, site web, email)
 
-📄 Puis-je ajouter une license à mon morceau ?
-Oui, lors de l'upload, vous pouvez ajouter un fichier de license (PDF, DOC, TXT - max 250KB).
+Dans l'onglet "Paramètres" vous pouvez :
+- Changer votre mot de passe
+- Supprimer définitivement votre compte
 
-❓ Autre question ?
-Contactez-nous via l'onglet "Nous contacter".
+───────────────────────────────────────────────────────────────
+
+🔗 PARTAGE
+
+Vous pouvez partager :
+- Un morceau : cliquez sur l'icône de partage (⟳) sur la carte
+- Un profil : cliquez sur "Partager le profil" dans la modale de l'artiste
+
+Le lien copié mène directement au morceau ou au profil.
+
+───────────────────────────────────────────────────────────────
+
+🔔 NOTIFICATIONS
+
+Vous recevez des notifications quand :
+- Quelqu'un commente votre morceau
+- Quelqu'un note votre morceau
+- L'administrateur vous envoie un message
+
+Cliquez sur une notification pour aller directement au morceau concerné.
+L'icône 🔔 affiche le nombre de notifications non lues.
+
+───────────────────────────────────────────────────────────────
+
+🎨 PERSONNALISATION
+
+Le site propose deux thèmes :
+- Mode sombre (par défaut) : fond ardoise texturé
+- Mode clair : fond papier texturé
+
+Basculez via le bouton dans la barre latérale.
+
+───────────────────────────────────────────────────────────────
+
+🔒 MODÉRATION ET SIGNALEMENT
+
+L'équipe de modération peut :
+- Supprimer des contenus inappropriés
+- Bannir des utilisateurs ne respectant pas les règles
+- Envoyer des avertissements
+
+En cas de problème, contactez l'administrateur via l'onglet "Nous contacter".
+
+───────────────────────────────────────────────────────────────
+
+📱 LE SITE EST-IL RESPONSIVE ?
+
+Oui, le site s'adapte à tous les écrans :
+- Ordinateur : barre latérale fixe
+- Tablette : disposition adaptée
+- Mobile : barre latérale masquable via le bouton ☰
+
+───────────────────────────────────────────────────────────────
+
+❓ FOIRE AUX QUESTIONS (FAQ)
+
+Q: Mon upload ne fonctionne pas ?
+R: Vérifiez la taille du fichier (10 Mo max audio, 250 Ko pour licence). Vérifiez aussi le format (MP3, WAV, OGG).
+
+Q: Je n'arrive pas à commenter ?
+R: Assurez-vous d'être connecté avec un compte membre ou producteur.
+
+Q: Le compteur d'écoutes ne se met pas à jour ?
+R: L'écoute est comptabilisée après 50% du morceau écouté. Rafraîchissez la page.
+
+Q: Un utilisateur poste du contenu inapproprié ?
+R: Signalez-le via la page "Nous contacter" avec les informations nécessaires.
+
+Q: Comment supprimer mon compte ?
+R: Allez dans "Paramètres" (icône ⚙️ dans la barre latérale), section "Supprimer le compte".
+
+Q: Puis-je modifier un morceau déjà publié ?
+R: Oui, en tant que producteur, cliquez sur l'icône d'édition (✏️) sur votre carte.
+
+Q: Le lien de partage ne fonctionne pas ?
+R: Assurez-vous que le morceau ou le profil existe toujours. Le lien redirige automatiquement.
+
+───────────────────────────────────────────────────────────────
+
+📧 NOUS CONTACTER
+
+Email : henintsoaclyde@gmail.com
+Instagram : @MC_Djamal
+SoundCloud : MC Djamal
+Téléphone : +261 38 80 514 99
+
+Ou utilisez le formulaire dans l'onglet "Nous contacter".

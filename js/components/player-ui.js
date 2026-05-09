@@ -1,4 +1,16 @@
-// ==================== COMPOSANT LECTEUR AUDIO ====================
+// Fonction pour incrémenter les écoutes
+async function incrementPlays(trackId) {
+    try {
+        const response = await fetch(`http://localhost:3001/api/tracks/${trackId}/play`, {
+            method: 'POST'
+        });
+        if (!response.ok) {
+            console.error('Erreur compteur écoutes');
+        }
+    } catch (error) {
+        console.error('Erreur incrementPlays:', error);
+    }
+}
 
 export function renderAudioPlayer(trackId, audioUrl) {
     return `
@@ -42,12 +54,16 @@ export function initAudioPlayerOnCard(card, trackId, audioUrl) {
     
     if (!audio) return;
     
-    // Préchargement
     audio.src = audioUrl;
     audio.preload = 'auto';
     audio.load();
     
     let isLoading = true;
+    let playCounted = false;
+    let totalDuration = 0;
+    let accumulatedTime = 0;
+    let lastUpdateTime = 0;
+    
     let loadingTimeout = setTimeout(() => {
         if (isLoading && durationSpan && (!durationSpan.textContent || durationSpan.textContent === '0:00')) {
             const timeSpan = card.querySelector('.time-mini');
@@ -70,10 +86,34 @@ export function initAudioPlayerOnCard(card, trackId, audioUrl) {
     }
     
     function updateProgress() {
-        if (audio.duration && !isNaN(audio.duration)) {
-            const percent = (audio.currentTime / audio.duration) * 100;
+        if (audio.duration && !isNaN(audio.duration) && audio.duration > 0) {
+            totalDuration = audio.duration;
+            const percent = (audio.currentTime / totalDuration) * 100;
             if (progressFill) progressFill.style.width = percent + '%';
             if (currentTimeSpan) currentTimeSpan.textContent = formatTime(audio.currentTime);
+            
+            // Calculer le temps écouté de manière progressive
+            const now = Date.now();
+            if (lastUpdateTime > 0 && !audio.paused) {
+                const elapsed = (now - lastUpdateTime) / 1000;
+                if (elapsed > 0 && elapsed < 5) { // Éviter les sauts trop grands
+                    accumulatedTime += elapsed;
+                }
+            }
+            lastUpdateTime = now;
+            
+            // Vérifier si 50% du morceau a été écouté
+            if (!playCounted && accumulatedTime >= totalDuration * 0.5) {
+                playCounted = true;
+                incrementPlays(trackId);
+                
+                // Mettre à jour l'affichage du compteur dans la carte
+                const playsSpan = card.querySelector('.minimal-stats span:first-child');
+                if (playsSpan) {
+                    const currentPlays = parseInt(playsSpan.textContent) || 0;
+                    playsSpan.innerHTML = `<i class="fas fa-play"></i> ${currentPlays + 1}`;
+                }
+            }
             
             if (isLoading) {
                 isLoading = false;
@@ -96,6 +136,7 @@ export function initAudioPlayerOnCard(card, trackId, audioUrl) {
                 });
                 audio.play();
                 playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                lastUpdateTime = Date.now();
             } else {
                 audio.pause();
                 playBtn.innerHTML = '<i class="fas fa-play"></i>';
@@ -147,11 +188,15 @@ export function initAudioPlayerOnCard(card, trackId, audioUrl) {
         const indicator = card.querySelector('.loading-indicator');
         if (indicator) indicator.remove();
         if (durationSpan) durationSpan.textContent = formatTime(audio.duration);
+        totalDuration = audio.duration;
     });
     audio.addEventListener('ended', () => {
         if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i>';
         if (progressFill) progressFill.style.width = '0%';
         if (currentTimeSpan) currentTimeSpan.textContent = '0:00';
+        // Réinitialiser pour la prochaine lecture
+        playCounted = false;
+        accumulatedTime = 0;
     });
     audio.addEventListener('error', (e) => {
         console.error('Erreur audio:', e);

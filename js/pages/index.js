@@ -1,0 +1,12 @@
+export { renderHomePage, refreshHomePage, loadPage as loadHomePage } from './home.js';
+export { renderExplorePage, loadPage as loadExplorePage } from './explore.js';
+export { renderArtistsPage, viewArtistProfile, loadPage as loadArtistsPage } from './artists.js';
+export { renderUploadPage, loadPage as loadUploadPage } from './upload.js';
+export { renderMyTracksPage, loadPage as loadMyTracksPage } from './my-tracks.js';
+export { renderStatsPage, loadPage as loadStatsPage } from './stats.js';
+export { renderProfilePage, loadPage as loadProfilePage } from './profile.js';
+export { renderSettingsPage, loadPage as loadSettingsPage } from './settings.js';
+export { renderNotificationsPage, loadPage as loadNotificationsPage } from './notifications.js';
+export { renderHelpPage, loadPage as loadHelpPage } from './help.js';
+export { renderTermsPage, loadPage as loadTermsPage } from './terms.js';
+export { renderContactPage, loadPage as loadContactPage } from './contact.js';

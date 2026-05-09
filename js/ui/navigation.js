@@ -11,6 +11,8 @@ import { renderHelpPage } from '../pages/help.js';
 import { renderTermsPage } from '../pages/terms.js';
 import { renderContactPage } from '../pages/contact.js';
 import { toggleSearchBar } from './search-ui.js';
+import { renderSettingsPage } from '../pages/settings.js';
+import { renderCompleteSignupPage } from '../pages/complete-signup.js';
 
 let currentPage = 'home';
 
@@ -22,8 +24,10 @@ const pageRenderers = {
     'my-tracks': renderMyTracksPage,
     stats: renderStatsPage,
     profile: renderProfilePage,
+    settings: renderSettingsPage, 
     notifications: renderNotificationsPage,
-    help: renderHelpPage,
+'complete-signup': renderCompleteSignupPage,   
+ help: renderHelpPage,
     terms: renderTermsPage,
     contact: renderContactPage
 };

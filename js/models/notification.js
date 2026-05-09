@@ -141,3 +141,45 @@ export async function deleteGroupedNotification(type, trackId) {
         return false;
     }
 }
+// Créer une notification avec lien vers le morceau
+export async function createTrackNotification(userId, fromUserId, trackId, type, message) {
+    try {
+        const token = getToken();
+        const track = await getTrackById(trackId);
+        
+        let title = '';
+        if (type === 'comment') title = '💬 Nouveau commentaire';
+        else if (type === 'rating') title = '⭐ Nouvelle note';
+        
+        const response = await fetch(`${API_URL}/notifications`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                from_user_id: fromUserId,
+                track_id: trackId,
+                title: title,
+                message: message,
+                type: type
+            })
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Erreur createTrackNotification:', error);
+        return null;
+    }
+}
+
+// Récupérer un morceau par ID
+async function getTrackById(id) {
+    try {
+        const response = await fetch(`${API_URL}/tracks/${id}`);
+        if (!response.ok) return null;
+        return await response.json();
+    } catch (error) {
+        return null;
+    }
+}

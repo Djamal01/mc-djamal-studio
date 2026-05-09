@@ -82,7 +82,9 @@ function renderNotificationsList() {
         const notifDiv = document.createElement('div');
         notifDiv.className = `notif-item ${!notif.is_read ? 'unread' : ''}`;
         
-        // Choisir l'icône selon le type
+        // Si la notification a un track_id, la rendre cliquable
+        const hasTrack = notif.track_id && notif.track_id > 0;
+        
         let iconHtml = '<i class="fas fa-bell"></i>';
         if (notif.type === 'comment') iconHtml = '<i class="fas fa-comment" style="color: #00f2fe;"></i>';
         else if (notif.type === 'rating') iconHtml = '<i class="fas fa-star" style="color: #ffc107;"></i>';
@@ -90,7 +92,7 @@ function renderNotificationsList() {
         
         notifDiv.innerHTML = `
             <div class="notif-icon">${iconHtml}</div>
-            <div class="notif-content">
+            <div class="notif-content ${hasTrack ? 'clickable-notif' : ''}" ${hasTrack ? `data-track-id="${notif.track_id}"` : ''}>
                 <div class="notif-title">${escapeHtml(notif.title)}</div>
                 <div class="notif-message">${escapeHtml(notif.message)}</div>
                 <div class="notif-date"><i class="fas fa-clock"></i> ${formatTimeAgo(notif.created_at)}</div>
@@ -101,11 +103,58 @@ function renderNotificationsList() {
             </div>
         `;
         
+        // Ajouter l'événement clic pour aller au morceau
+        const notifContent = notifDiv.querySelector('.clickable-notif');
+        if (notifContent && hasTrack) {
+            notifContent.style.cursor = 'pointer';
+            notifContent.onclick = async () => {
+                // Marquer comme lue si pas encore lue
+                if (!notif.is_read) {
+                    await markAsRead(notif.id);
+                    await updateNotificationBadge();
+                }
+                
+                // Fermer la modale des notifications
+                const notificationsModal = document.getElementById('notificationsModal');
+                if (notificationsModal) notificationsModal.style.display = 'none';
+                
+                // Naviguer vers l'accueil et ouvrir les détails du morceau
+                if (typeof window.navigateTo === 'function') {
+                    await window.navigateTo('home');
+                }
+                
+                // Attendre que le DOM soit chargé puis ouvrir les détails
+                setTimeout(() => {
+                    const trackCard = document.querySelector(`.minimal-track-card[data-track-id="${notif.track_id}"]`);
+                    if (trackCard) {
+                        const expandBtn = trackCard.querySelector('.minimal-expand-btn');
+                        if (expandBtn) expandBtn.click();
+                        
+                        // Scroll vers la carte
+                        trackCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        
+                        // Ajouter un effet de highlight
+                        trackCard.style.transition = 'all 0.3s';
+                        trackCard.style.borderColor = 'var(--neon-cyan)';
+                        trackCard.style.boxShadow = '0 0 20px rgba(0, 242, 254, 0.5)';
+                        setTimeout(() => {
+                            trackCard.style.borderColor = '';
+                            trackCard.style.boxShadow = '';
+                        }, 2000);
+                    } else {
+                        // Si la carte n'est pas dans la page courante, recharger
+                        window.location.hash = `track-${notif.track_id}`;
+                    }
+                }, 300);
+            };
+        }
+        
         listContainer.appendChild(notifDiv);
         
         const markBtn = notifDiv.querySelector('.notif-mark-read');
         if (markBtn) {
-            markBtn.onclick = async () => {
+            markBtn.onclick = async (e) => {
+                e.stopPropagation();
                 await markAsRead(notif.id);
                 await updateNotificationBadge();
                 renderNotificationsPage('pageContent');
@@ -114,7 +163,8 @@ function renderNotificationsList() {
         
         const deleteBtn = notifDiv.querySelector('.notif-delete');
         if (deleteBtn) {
-            deleteBtn.onclick = async () => {
+            deleteBtn.onclick = async (e) => {
+                e.stopPropagation();
                 if (confirm('Supprimer cette notification ?')) {
                     await deleteNotification(notif.id);
                     await updateNotificationBadge();
